@@ -19,6 +19,7 @@ java-skills/
 ├── CLAUDE.md                    # this file
 ├── README.md / README.pt-BR.md  # what the repo is, install, index of skills (English / Portuguese, kept in sync)
 ├── CONTRIBUTING.md / .pt-BR.md  # how to propose or change a skill
+├── CHANGELOG.md / .pt-BR.md     # every change per release (Keep a Changelog, SemVer)
 ├── LICENSE                      # MIT
 ├── .claude-plugin/              # plugin.json and marketplace.json; bump "version" on every release
 ├── .claude/                     # contributor tooling, not shipped to users (/new-skill, /review-skill)
@@ -65,11 +66,11 @@ When you add a rule a script could enforce, add the check in the same PR.
 
 ## The catalog
 
-Released in waves; each skill is added in its own commit.
+Three groups; each skill is added in its own commit. The group names are topics, not versions: the version is the SemVer in `.claude-plugin/plugin.json` (see CHANGELOG.md).
 
-- **v1, core:** `project-layout`, `exceptions`, `timeouts-and-deadlines`, `virtual-threads`, `http-server`, `postgres-hikari-pool`, `secure-defaults`, `testing`.
-- **v1.1, production:** `sql-and-transactions`, `db-migrations`, `logging-structured`, `ci-guardrails`, `container-runtime-tuning`, `overload-protection`, `outbound-http-client`, `java-version-policy`.
-- **v2, ahead of the mainstream:** `observability-otel`, `profiling-jfr`, `fast-startup-aot-cache`, `background-jobs-outbox`, `json-jackson3`, `scoped-values`, `null-safety-jspecify`, `mcp-server-java`.
+- **Core:** `project-layout`, `exceptions`, `timeouts-and-deadlines`, `virtual-threads`, `http-server`, `postgres-hikari-pool`, `secure-defaults`, `testing`.
+- **Production:** `sql-and-transactions`, `db-migrations`, `logging-structured`, `ci-guardrails`, `container-runtime-tuning`, `overload-protection`, `outbound-http-client`, `java-version-policy`.
+- **Ahead of the mainstream:** `observability-otel`, `profiling-jfr`, `fast-startup-aot-cache`, `background-jobs-outbox`, `json-jackson3`, `scoped-values`, `null-safety-jspecify`, `mcp-server-java`.
 
 The guiding idea: in current Java, production readiness is mostly about **using what the runtime already gives you** (virtual threads, container-aware ergonomics, the AOT cache, post-quantum TLS on JDK 27) and about **bounding everything** (timeouts, pool sizes, queue sizes, concurrency, request bodies).
 

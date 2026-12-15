@@ -45,9 +45,9 @@ Copie a pasta `skills/` para onde o seu agente carrega skills. Cada skill é uma
 
 ## Skills
 
-> v1, v1.1 e v2 estão prontas: 24 skills.
+> 24 skills, em três grupos. Todas prontas.
 
-### v1
+### Base
 
 | Skill | Use quando | Status |
 |---|---|---|
@@ -60,7 +60,7 @@ Copie a pasta `skills/` para onde o seu agente carrega skills. Cada skill é uma
 | [secure-defaults](skills/secure-defaults/SKILL.md) | Gerar tokens, fazer hash de senhas, desserializar, ler XML, configurar TLS ou ler segredos | Pronta |
 | [testing](skills/testing/SKILL.md) | Escrever testes com JUnit/Mockito/Testcontainers, testar código que depende do tempo ou separar testes unitários e de integração | Pronta |
 
-### v1.1
+### Produção
 
 | Skill | Use quando | Status |
 |---|---|---|
@@ -73,7 +73,7 @@ Copie a pasta `skills/` para onde o seu agente carrega skills. Cada skill é uma
 | [outbound-http-client](skills/outbound-http-client/SKILL.md) | Chamar outro serviço por HTTP (HttpClient, RestClient), adicionar retentativas ou ler corpos de resposta | Pronta |
 | [java-version-policy](skills/java-version-policy/SKILL.md) | Escolher a versão do Java para compilar, testar ou fazer deploy: piso --release 25, testes em 25 e 27, runtime LTS atualizado, sem recursos em preview | Pronta |
 
-### v2
+### À frente do mainstream
 
 | Skill | Use quando | Status |
 |---|---|---|
@@ -110,13 +110,13 @@ Onde o agente errou sem o plugin:
 Fan-out com virtual threads, prazo da requisição, Jackson 3 com entrada não confiável, limite do corpo JSON e outbox transacional deram 10 / 10 dos dois lados: o modelo já acerta isso, e as skills mantêm assim. A skill carregou em 110 de 110 execuções.
 
 
-**Sob carga:** o [BENCHMARKS.pt-BR.md](BENCHMARKS.pt-BR.md) roda o serviço que o agente escreveu, com e sem estas skills, em containers do tamanho de um t4g.micro da AWS, 3 vezes por cenário. Sem as skills ele caiu na sobrecarga (96,5% de erro a 4.000 req/s) e não se recuperou; gerado com as java-skills v3, segurou 5.000 req/s com 0% de erro, recusou o excesso a 4.000 req/s com 1,6% de 503 rápidos, se recuperou na hora e empatou com uma versão ajustada à mão com JFR. Atender 10.000 req/s custa US$ 112 por mês em EC2 em vez de US$ 178.
+**Sob carga:** o [BENCHMARKS.pt-BR.md](BENCHMARKS.pt-BR.md) roda o serviço que o agente escreveu, com e sem estas skills, em containers do tamanho de um t4g.micro da AWS, 3 vezes por cenário. Sem as skills ele caiu na sobrecarga (96,5% de erro a 4.000 req/s) e não se recuperou; gerado com a rodada final das java-skills, segurou 5.000 req/s com 0% de erro, recusou o excesso a 4.000 req/s com 1,6% de 503 rápidos, se recuperou na hora e empatou com uma versão ajustada à mão com JFR. Atender 10.000 req/s custa US$ 112 por mês em EC2 em vez de US$ 178.
 
 ---
 
 ## Serviço de referência
 
-[`reference/orders-api/`](reference/orders-api/) é o serviço que o agente escreveu com estas skills (a v3 do [BENCHMARKS.pt-BR.md](BENCHMARKS.pt-BR.md)), com 49 testes contra um PostgreSQL de verdade e um serviço de preços simulado, compilado no CI com JDK 25 e 27. Spring Boot 4.1 com Java 25, virtual threads com limite de requisições em andamento na entrada, pool do HikariCP dimensionado pelo orçamento de conexões, um comando SQL por leitura, prazo em toda chamada e um Dockerfile para container de 1 GiB. Clone como ponto de partida; o README dele diz de qual skill vem cada configuração e o que medir de novo antes de mudar um limite.
+[`reference/orders-api/`](reference/orders-api/) é o serviço que o agente escreveu com estas skills (a rodada 3 do [BENCHMARKS.pt-BR.md](BENCHMARKS.pt-BR.md)), com 49 testes contra um PostgreSQL de verdade e um serviço de preços simulado, compilado no CI com JDK 25 e 27. Spring Boot 4.1 com Java 25, virtual threads com limite de requisições em andamento na entrada, pool do HikariCP dimensionado pelo orçamento de conexões, um comando SQL por leitura, prazo em toda chamada e um Dockerfile para container de 1 GiB. Clone como ponto de partida; o README dele diz de qual skill vem cada configuração e o que medir de novo antes de mudar um limite.
 
 ---
 
@@ -142,6 +142,14 @@ Todo `SKILL.md` tem o mesmo formato:
 - **Limite tudo.** Timeouts, tamanhos de pool, filas, concorrência, corpos de requisição.
 - **Java atual.** Os exemplos compilam com `--release 25` (o LTS mais novo) e rodam no JDK 25 e 27. Recursos em preview aparecem como preview, nunca como padrão. Os fatos vêm só de openjdk.org, docs.oracle.com, docs.spring.io e da documentação de cada biblioteca.
 - **Os exemplos rodam.** Os bons rodam as próprias checagens ou `mvn verify`, muitos contra um PostgreSQL de verdade no Testcontainers; os ruins compilam.
+
+---
+
+## Versões
+
+Atual: **0.1.0** (2026-10-19). Todas as mudanças estão no [CHANGELOG](CHANGELOG.pt-BR.md).
+
+Cada skill tem `metadata.verified`, a data em que os fatos dela foram conferidos pela última vez na documentação oficial. As skills são revisadas quando um release novo do JDK, do Spring Boot ou de uma biblioteca muda um fato que elas afirmam e, no máximo, a cada 6 meses; o CI ([`check-freshness.sh`](scripts/check-freshness.sh), mensal) falha quando uma passa de 183 dias ou quando o piso do Java deixa de ser o LTS mais novo.
 
 ---
 
