@@ -45,9 +45,9 @@ Copy the `skills/` folder into wherever your agent loads skills from. Each skill
 
 ## Skills
 
-> v1, v1.1 and v2 are ready: 24 skills.
+> 24 skills, in three groups. All are ready.
 
-### v1
+### Core
 
 | Skill | Use when | Status |
 |---|---|---|
@@ -60,7 +60,7 @@ Copy the `skills/` folder into wherever your agent loads skills from. Each skill
 | [secure-defaults](skills/secure-defaults/SKILL.md) | Generating tokens, hashing passwords, deserializing, parsing XML, configuring TLS or reading secrets | Ready |
 | [testing](skills/testing/SKILL.md) | Writing JUnit/Mockito/Testcontainers tests, testing time-dependent code or splitting unit and integration tests | Ready |
 
-### v1.1
+### Production
 
 | Skill | Use when | Status |
 |---|---|---|
@@ -73,7 +73,7 @@ Copy the `skills/` folder into wherever your agent loads skills from. Each skill
 | [outbound-http-client](skills/outbound-http-client/SKILL.md) | Calling another service over HTTP (HttpClient, RestClient), adding retries, or reading response bodies | Ready |
 | [java-version-policy](skills/java-version-policy/SKILL.md) | Choosing the Java version to compile for, test on or deploy: --release 25 floor, test on 25 and 27, LTS runtime with current updates, no preview features | Ready |
 
-### v2
+### Ahead of the mainstream
 
 | Skill | Use when | Status |
 |---|---|---|
@@ -110,13 +110,13 @@ Where the agent failed without the plugin:
 Fan-out with virtual threads, request deadlines, Jackson 3 on untrusted input, the JSON body limit and the transactional outbox came out 10 / 10 on both sides: the model already gets those right, and the skills keep it that way. The skill loaded in 110 of 110 runs.
 
 
-**Under load:** [BENCHMARKS.md](BENCHMARKS.md) runs the service the agent wrote, with and without these skills, in AWS t4g.micro-sized containers, 3 times per scenario. Without the skills it collapsed under overload (96.5% errors at 4,000 req/s) and never recovered; generated with java-skills v3 it held 5,000 req/s with 0% errors, rejected the excess at 4,000 req/s with 1.6% fast 503s, recovered at once, and matched a version hand-tuned under JFR. Serving 10,000 req/s costs US$ 112 a month in EC2 instead of US$ 178.
+**Under load:** [BENCHMARKS.md](BENCHMARKS.md) runs the service the agent wrote, with and without these skills, in AWS t4g.micro-sized containers, 3 times per scenario. Without the skills it collapsed under overload (96.5% errors at 4,000 req/s) and never recovered; generated with the final round of java-skills it held 5,000 req/s with 0% errors, rejected the excess at 4,000 req/s with 1.6% fast 503s, recovered at once, and matched a version hand-tuned under JFR. Serving 10,000 req/s costs US$ 112 a month in EC2 instead of US$ 178.
 
 ---
 
 ## Reference service
 
-[`reference/orders-api/`](reference/orders-api/) is the service the agent wrote with these skills (v3 in [BENCHMARKS.md](BENCHMARKS.md)), with 49 tests against a real PostgreSQL and a stub pricing service, built in CI on JDK 25 and 27. Spring Boot 4.1 on Java 25, virtual threads with an in-flight cap at the edge, a HikariCP pool sized from the connection budget, one SQL statement per read, deadlines on every call, a Dockerfile for a 1 GiB container. Clone it as a starting point; its README says which skill each setting comes from and what to re-measure before changing a limit.
+[`reference/orders-api/`](reference/orders-api/) is the service the agent wrote with these skills (round 3 in [BENCHMARKS.md](BENCHMARKS.md)), with 49 tests against a real PostgreSQL and a stub pricing service, built in CI on JDK 25 and 27. Spring Boot 4.1 on Java 25, virtual threads with an in-flight cap at the edge, a HikariCP pool sized from the connection budget, one SQL statement per read, deadlines on every call, a Dockerfile for a 1 GiB container. Clone it as a starting point; its README says which skill each setting comes from and what to re-measure before changing a limit.
 
 ---
 
@@ -142,6 +142,14 @@ Every `SKILL.md` has the same shape:
 - **Bound everything.** Timeouts, pool sizes, queue sizes, concurrency, request bodies.
 - **Current Java.** Examples compile with `--release 25` (the newest LTS) and run on JDK 25 and 27. Preview features are named as preview, never taught as the default. Facts come only from openjdk.org, docs.oracle.com, docs.spring.io and each library's own documentation.
 - **Examples run.** Good examples run their own checks or `mvn verify`, many against a real PostgreSQL in Testcontainers; bad examples compile.
+
+---
+
+## Versions
+
+Current: **0.1.0** (2026-10-19). Every change is in the [CHANGELOG](CHANGELOG.md).
+
+Each skill carries `metadata.verified`, the date its facts were last checked against the official documentation. Skills are re-checked when a new JDK, Spring Boot or library release changes a fact they state, and at least every 6 months; CI ([`check-freshness.sh`](scripts/check-freshness.sh), monthly) fails when one is older than 183 days or when the Java floor is no longer the newest LTS.
 
 ---
 
